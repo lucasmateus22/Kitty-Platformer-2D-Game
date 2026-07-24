@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kitty Adventure — Um jogo 2D de plataforma estilo Mario Bros com geração procedural de cenários, animais coletáveis e curiosidades sobre a natureza.">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>Kitty Adventure — Jogo de Plataforma 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== CONTAINER DO JOGO ===== -->
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Barra de progresso visual no topo -->
+    <div id="progress-bar">
+      <div id="progress-bar-fill"></div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-item" id="hud-animals-container">
+        <span id="hud-animals">🐾 0</span>
+      </div>
+      <div class="hud-item" id="hud-progress-container">
+        <span id="hud-progress">📍 0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE TÍTULO ===== -->
+  <div id="title-screen">
+    <div class="title-container">
+      <div class="game-icon">🐱</div>
+      <h1>Kitty Adventure</h1>
+      <p class="tagline">Uma aventura encantadora pelo mundo dos animais!</p>
+      <button class="title-btn" id="title-start-btn">🎮 Iniciar Aventura</button>
+      <div class="title-controls">
+        <kbd>←</kbd> <kbd>→</kbd> para mover &nbsp;·&nbsp; <kbd>↑</kbd> para pular<br>
+        <kbd>Enter</kbd> / <kbd>Espaço</kbd> para interagir
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL DE ITEM ===== -->
+  <div id="modal-overlay">
+    <div class="modal-content">
+      <h2 id="modal-title"></h2>
+      <p id="modal-body"></p>
+      <button class="modal-btn" id="modal-close-btn">Continuar ▶</button>
+      <div class="modal-hint">Pressione <kbd>Enter</kbd> ou <kbd>Espaço</kbd> para fechar</div>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE VITÓRIA ===== -->
+  <div id="victory-screen">
+    <div class="victory-container">
+      <div class="trophy">🏆</div>
+      <h1 id="victory-title">🎉 Parabéns!</h1>
+      <p class="subtitle" id="victory-subtitle">Você completou a aventura!</p>
+      <div class="animals-list">
+        <h3 id="victory-animals-label">Animais coletados:</h3>
+        <div id="animals-collected-list"></div>
+      </div>
+      <div class="victory-buttons">
+        <button class="victory-btn primary" id="victory-play-again">🔄 Jogar Novamente</button>
+        <button class="victory-btn secondary" id="victory-finish">🏠 Tela Inicial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPT DO JOGO ===== -->
+  <script src="script.js"></script>
+</body>
+</html>
