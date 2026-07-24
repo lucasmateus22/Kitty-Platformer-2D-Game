@@ -100,17 +100,5 @@ $$\Delta X_{\text{máx}} = v_x \times t_{\text{pulo}}$$
 3. Não é necessário instalar dependências nem rodar servidores (Node/npm), pois o projeto foi construído em JavaScript Puro.
 
 ---
-
-## 🤖 Prompt Utilizado para Geração (Gemini / AntiGravity)
-
-Caso queira recriar ou estender este projeto usando IA, o prompt mestre utilizado foi:
-
-> **Atue como um desenvolvedor de jogos web sênior e diretor de arte UI/UX.**
-> Preciso do código completo (`index.html`, `style.css`, `script.js`) para um jogo 2D de plataforma estilo Mario Bros para navegador (HTML5 Canvas, CSS3 e JS puro, 60 FPS).
-> * **Personagem:** Garota de cabelos cacheados, olhos verdes e roupa Hello Kitty. Dimensões explícitas no topo (`PLAYER_WIDTH = 32`, `PLAYER_HEIGHT = 48`).
-> * **Mundo e Parallax:** Fundo com camadas (nuvens, árvores, plataformas), oceano com gradiente/ondas e geração procedural de plataformas que respeita a física máxima do salto.
-> * **Fauna Procedural:** Animais terrestres em patrulha sobre blocos, peixes/baleias com saltos parabólicos d'água e animais voadores usando equações senoidais (`Math.sin`).
-> * **Modais e Mensagens:** Colisão com blocos `?` pausa o jogo e abre modal estilo *glassmorphism*. Todas as mensagens devem ficar num objeto `GAME_TEXTS` no topo do código.
-> * **UI/UX e Finalização:** Contador de resgates, barra fina de progresso no topo e painel de vitória no final listando animais coletados com botão "Jogar Novamente".
 > 
 > 
