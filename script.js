@@ -87,6 +87,7 @@ const GAME_TEXTS = {
   // HUD
   hud: {
     animals: '🐾 {count}',
+    seeds: '🌱 {count}',
     progress: '📍 {percent}%'
   },
 
@@ -2053,6 +2054,7 @@ class Game {
     this.modalBtn = document.getElementById('modal-close-btn');
     this.victoryScreen = document.getElementById('victory-screen');
     this.hudAnimals = document.getElementById('hud-animals');
+    this.hudSeeds = document.getElementById('hud-seeds');
     this.hudProgress = document.getElementById('hud-progress');
     this.progressBar = document.getElementById('progress-bar-fill');
     this.animalsList = document.getElementById('animals-collected-list');
@@ -2246,6 +2248,8 @@ class Game {
     const gen = new WorldGenerator(this.seed);
     this.worldData = gen.generate();
     this.time = 0;
+    this.seeds = 0;
+    this.wasActionPressed = false;
   }
 
   _restartGame() {
@@ -2309,6 +2313,7 @@ class Game {
     const progress = Math.min(100, Math.floor((this.player.x / GAME_CONFIG.WORLD_END) * 100));
 
     this.hudAnimals.textContent = GAME_TEXTS.hud.animals.replace('{count}', animalCount);
+    if (this.hudSeeds) this.hudSeeds.textContent = GAME_TEXTS.hud.seeds.replace('{count}', this.seeds);
     this.hudProgress.textContent = GAME_TEXTS.hud.progress.replace('{percent}', progress);
 
     // Barra de progresso visual
@@ -2341,6 +2346,16 @@ class Game {
 
     // Camera
     this.camera.update(this.player, dt);
+
+    // Ação Especial (Plantar Árvore)
+    if (this.keys['Enter'] || this.keys[' ']) {
+      if (!this.wasActionPressed) {
+        this._useSpecialAction();
+        this.wasActionPressed = true;
+      }
+    } else {
+      this.wasActionPressed = false;
+    }
 
     // Animais — MELHORADO: patrulha procedural sobre plataformas
     for (const animal of wd.animals) {
@@ -2396,6 +2411,7 @@ class Game {
       if (item.collected) continue;
       if (this.player.collidesWithEntity(item)) {
         item.collected = true;
+        this.seeds++;
         this.audio.playBling();
         this.particles.emit(
           item.x + item.width / 2,
@@ -2425,6 +2441,67 @@ class Game {
 
     // HUD
     this._updateHUD();
+  }
+
+  _useSpecialAction() {
+    if (this.seeds > 0) {
+      this.seeds--;
+      
+      const feetY = this.player.y + this.player.height;
+
+      // Plant Mega Tree
+      this.worldData.trees.push({
+        x: this.player.x,
+        baseY: feetY,
+        height: 180,
+        crownRadius: 90
+      });
+      
+      this.particles.emit(
+        this.player.x + this.player.width / 2, 
+        feetY - 50, 
+        20, 
+        ['#5DBE4A', '#7DD868']
+      );
+      this.audio.playBling();
+      
+      // Spawn Animals
+      const numAnimals = Math.floor(Math.random() * 4) + 1;
+      const animalTypes = Object.keys(GAME_TEXTS.animalNames);
+      
+      // Encontrar plataformas próximas
+      const nearbyPlats = this.worldData.platforms.filter(p => 
+        Math.abs(p.x - this.player.x) < 400
+      );
+
+      for (let i = 0; i < numAnimals; i++) {
+        const type = animalTypes[Math.floor(Math.random() * animalTypes.length)];
+        
+        // Escolher uma plataforma próxima aleatória (ou fallback)
+        let plat = nearbyPlats.length > 0 
+          ? nearbyPlats[Math.floor(Math.random() * nearbyPlats.length)] 
+          : { x: this.player.x - 50, y: feetY, width: 100 };
+          
+        const animalWidth = 20;
+        const startX = plat.x + Math.random() * Math.max(0, plat.width - animalWidth);
+        
+        this.worldData.animals.push({
+          x: startX,
+          y: plat.y - 24,
+          width: animalWidth,
+          height: 20,
+          type: type,
+          collected: false,
+          direction: Math.random() > 0.5 ? 1 : -1,
+          speed: Math.random() * 0.6 + 0.4,
+          patrolMinX: plat.x,
+          patrolMaxX: plat.x + plat.width - animalWidth,
+          animFrame: 0,
+          startX: startX,
+          moveRange: 0
+        });
+      }
+    }
   }
 
   _render() {
