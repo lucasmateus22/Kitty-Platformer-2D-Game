@@ -14,6 +14,12 @@ const GAME_TEXTS = {
     }
   },
 
+  intro: [
+    "O mundo cinzento gela sob o avanço da fumaça e das máquinas. A terra, antes pulsante de vida, adormeceu sob o concreto.",
+    "Do último broto de uma floresta esquecida, surge Mavida. Escolhida pela própria Terra, ela carrega o poder ancestral da flora.",
+    "Sua missão é avançar por territórios instáveis, restaurando a natureza e devolvendo o verde ao mundo."
+  ],
+
   // Mensagens dos modais — cada item interativo no mapa mostra uma dessas
   modalMessages: [
     {
@@ -1960,6 +1966,75 @@ class AudioSystem {
 }
 
 // ============================================================
+// SEÇÃO MOBILE E CONTROLES TOUCH
+// ============================================================
+class MobileSupport {
+  constructor() {
+    this.isMobile = false;
+    this._checkDevice();
+  }
+
+  _checkDevice() {
+    // Usa media query nativa para detectar telas de toque (muito mais confiável que userAgent)
+    const mql = window.matchMedia("(pointer: coarse)");
+    this.isMobile = mql.matches;
+
+    // Fallback pra telas pequenas
+    if (!this.isMobile && window.innerWidth <= 768) {
+      this.isMobile = true;
+    }
+
+    if (this.isMobile) {
+      document.body.classList.add('is-touch-device');
+      const touchControls = document.getElementById('touch-controls');
+      if (touchControls) {
+        touchControls.classList.add('mobile-active');
+      }
+    }
+  }
+}
+
+class TouchControls {
+  constructor(keysObject) {
+    this.keys = keysObject;
+    this.btnLeft = document.getElementById('touch-left');
+    this.btnRight = document.getElementById('touch-right');
+    this.btnJump = document.getElementById('touch-jump');
+    this.btnAction = document.getElementById('touch-action');
+
+    if (this.btnLeft && this.btnRight && this.btnJump && this.btnAction) {
+      this._bindEvents();
+    }
+  }
+
+  _bindEvents() {
+    const bindButton = (btn, keyMap) => {
+      const start = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        keyMap.forEach(k => this.keys[k] = true);
+      };
+
+      const end = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        keyMap.forEach(k => this.keys[k] = false);
+      };
+
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+    };
+
+    bindButton(this.btnLeft, ['ArrowLeft']);
+    bindButton(this.btnRight, ['ArrowRight']);
+    bindButton(this.btnJump, ['ArrowUp']);
+    // Botão de ação simula Enter E Espaço
+    bindButton(this.btnAction, ['Enter', ' ']);
+  }
+}
+
+// ============================================================
 // SEÇÃO 10 — GAME (Motor Principal do Jogo)
 // ============================================================
 class Game {
@@ -1997,6 +2072,11 @@ class Game {
     this.audio = new AudioSystem();
     this.worldData = null;
 
+    // Mobile & Intro
+    this.mobileSupport = new MobileSupport();
+    this.touchControls = new TouchControls(this.keys);
+    this.introTimeouts = [];
+
     // Iniciar
     this._setupControls();
     this._setupUIEvents();
@@ -2019,6 +2099,11 @@ class Game {
       if (this.state === 'title' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         this._startGame();
+      }
+
+      if (this.state === 'intro' && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        this._skipIntro();
       }
 
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
@@ -2065,7 +2150,90 @@ class Game {
   }
 
   _startGame() {
+    if (this.state !== 'title') return;
+
     this.audio.init();
+
+    // Verifica se já viu o prólogo
+    const introShown = localStorage.getItem('kitty_adventure_intro_shown');
+    if (!introShown) {
+      this._showIntro();
+    } else {
+      this._startPlaying();
+    }
+  }
+
+  _showIntro() {
+    this.state = 'intro';
+    this.titleScreen.classList.add('hidden');
+
+    const introScreen = document.getElementById('intro-screen');
+    const text1 = document.getElementById('intro-text-1');
+    const text2 = document.getElementById('intro-text-2');
+    const text3 = document.getElementById('intro-text-3');
+    const skipBtn = document.querySelector('.intro-skip');
+
+    text1.textContent = GAME_TEXTS.intro[0];
+    text2.textContent = GAME_TEXTS.intro[1];
+    text3.textContent = GAME_TEXTS.intro[2];
+
+    introScreen.classList.add('active');
+
+    // Função auxiliar para agendar exibição e animação
+    const schedule = (callback, delay) => {
+      const id = setTimeout(callback, delay);
+      this.introTimeouts.push(id);
+    };
+
+    // Sequência de exibição
+    schedule(() => skipBtn.classList.add('visible'), 2000);
+
+    schedule(() => text1.classList.add('visible'), 500);
+    schedule(() => { text1.classList.remove('visible'); text1.classList.add('hidden-up'); }, 5000);
+
+    schedule(() => text2.classList.add('visible'), 6000);
+    schedule(() => { text2.classList.remove('visible'); text2.classList.add('hidden-up'); }, 10500);
+
+    schedule(() => text3.classList.add('visible'), 11500);
+    schedule(() => { text3.classList.remove('visible'); text3.classList.add('hidden-up'); }, 16000);
+
+    // Finaliza a intro
+    schedule(() => {
+      this._skipIntro();
+    }, 17500);
+
+    // Adiciona listener pro toque do botão de pular (mobile)
+    const handleSkip = (e) => {
+      if (this.state === 'intro') {
+        e.preventDefault();
+        this._skipIntro();
+      }
+    };
+    skipBtn.addEventListener('touchstart', handleSkip, { passive: false });
+    skipBtn.addEventListener('click', handleSkip);
+    introScreen.addEventListener('click', handleSkip);
+  }
+
+  _skipIntro() {
+    this.introTimeouts.forEach(clearTimeout);
+    this.introTimeouts = [];
+
+    localStorage.setItem('kitty_adventure_intro_shown', 'true');
+    const introScreen = document.getElementById('intro-screen');
+    introScreen.classList.remove('active');
+
+    // Limpa estado para não poluir DOM
+    setTimeout(() => {
+      document.querySelectorAll('.intro-text').forEach(el => {
+        el.classList.remove('visible', 'hidden-up');
+      });
+      document.querySelector('.intro-skip').classList.remove('visible');
+    }, 1000);
+
+    this._startPlaying();
+  }
+
+  _startPlaying() {
     this.seed = Date.now();
     this._initWorld();
     this.titleScreen.classList.add('hidden');

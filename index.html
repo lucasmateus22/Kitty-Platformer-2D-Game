@@ -3,7 +3,11 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- Prevenção de zoom/scroll mobile -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="description"
     content="Kitty Adventure — Um jogo 2D de plataforma estilo Mario Bros com geração procedural de cenários, animais coletáveis e curiosidades sobre a natureza.">
   <meta name="theme-color" content="#0a0a1a">
@@ -16,6 +20,20 @@
   <!-- ===== CONTAINER DO JOGO ===== -->
   <div id="game-container">
     <canvas id="gameCanvas"></canvas>
+
+    <!-- ===== CONTROLES TOUCH (Mobile) ===== -->
+    <div id="touch-controls">
+      <!-- D-Pad: Esquerda / Direita -->
+      <div class="touch-dpad">
+        <button class="touch-btn" id="touch-left" aria-label="Mover para esquerda">◀</button>
+        <button class="touch-btn" id="touch-right" aria-label="Mover para direita">▶</button>
+      </div>
+      <!-- Botões de ação: Pulo + Interagir -->
+      <div class="touch-actions">
+        <button class="touch-btn touch-btn-action" id="touch-action" aria-label="Interagir">✦</button>
+        <button class="touch-btn touch-btn-jump" id="touch-jump" aria-label="Pular">▲</button>
+      </div>
+    </div>
 
     <!-- Barra de progresso visual no topo -->
     <div id="progress-bar">
@@ -40,11 +58,24 @@
       <h1>Kitty Adventure</h1>
       <p class="tagline">Uma aventura encantadora pelo mundo dos animais!</p>
       <button class="title-btn" id="title-start-btn">🎮 Iniciar Aventura</button>
-      <div class="title-controls">
+      <div class="title-controls title-controls-desktop">
         <kbd>←</kbd> <kbd>→</kbd> para mover &nbsp;·&nbsp; <kbd>↑</kbd> para pular<br>
         <kbd>Enter</kbd> / <kbd>Espaço</kbd> para interagir
       </div>
+      <div class="title-controls title-controls-mobile">
+        Use os controles na tela para jogar 🎮
+      </div>
     </div>
+  </div>
+
+  <!-- ===== TELA DE INTRO / PRÓLOGO ===== -->
+  <div id="intro-screen">
+    <div class="intro-container">
+      <div class="intro-text" id="intro-text-1"></div>
+      <div class="intro-text" id="intro-text-2"></div>
+      <div class="intro-text" id="intro-text-3"></div>
+    </div>
+    <div class="intro-skip">Pular <kbd>Espaço</kbd> / <kbd>Toque</kbd></div>
   </div>
 
   <!-- ===== MODAL DE ITEM ===== -->
@@ -53,7 +84,8 @@
       <h2 id="modal-title"></h2>
       <p id="modal-body"></p>
       <button class="modal-btn" id="modal-close-btn">Continuar ▶</button>
-      <div class="modal-hint">Pressione <kbd>Enter</kbd> ou <kbd>Espaço</kbd> para fechar</div>
+      <div class="modal-hint modal-hint-desktop">Pressione <kbd>Enter</kbd> ou <kbd>Espaço</kbd> para fechar</div>
+      <div class="modal-hint modal-hint-mobile">Toque no botão para continuar</div>
     </div>
   </div>
 
